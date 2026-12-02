@@ -1,49 +1,62 @@
-const Header = (props) => {
+import { useState } from 'react'
+
+const StatisticLine = ({ text, value }) => {
   return (
-      <h1>{props.course}</h1>
+    <table>
+      <tbody>
+        <tr>
+          <td>{text}</td>
+          <td>{value}</td>
+        </tr>
+      </tbody>
+    </table>
   )
 }
 
-const Content = (props) => {
+const Statistics = ({ good, neutral, bad }) => {
   return (
     <div>
-      <Part part={props.part1} exercises={props.exercises1} />
-      <Part part={props.part2} exercises={props.exercises2} />
-      <Part part={props.part3} exercises={props.exercises3} />
+      <StatisticLine text="good" value={good} />
+      <StatisticLine text="neutral" value={neutral} />
+      <StatisticLine text="bad" value={bad} />
+      <StatisticLine text="total" value={good + neutral + bad} />
+      <StatisticLine text="average" value={(good - bad) / (good + neutral + bad)} />
+      <StatisticLine text="positive" value={(good / (good + neutral + bad)) * 100} />
     </div>
   )
 }
 
-const Part = (props) => {
+const Button = ({ text, onClick }) => {
   return (
-    <p>
-      {props.part} {props.exercises}
-    </p>
+    <button onClick={onClick}>{text}</button>
   )
 }
 
-const Total = (props) => {
-  return (
-    <p>
-      Number of exercises {props.exercises1 + props.exercises2 + props.exercises3}
-    </p>
-  ) 
-}
-
 const App = () => {
-  const course = 'Half Stack application development'
-  const part1 = 'Fundamentals of React'
-  const exercises1 = 10
-  const part2 = 'Using props to pass data'
-  const exercises2 = 7
-  const part3 = 'State of a component'
-  const exercises3 = 14
+  // save clicks of each button to its own state
+  const [good, setGood] = useState(0)
+  const [neutral, setNeutral] = useState(0)
+  const [bad, setBad] = useState(0)
+  const [feedbackGiven, setFeedbackGiven] = useState(false)
 
   return (
     <div>
-      <Header course = {course}/>
-      <Content part1={part1} exercises1={exercises1} part2={part2} exercises2={exercises2} part3={part3} exercises3={exercises3} />
-      <Total exercises1 = {exercises1} exercises2 = {exercises2} exercises3 = {exercises3} />
+      <h2>give feedback</h2>
+      <Button text="good" onClick={() => {
+        setGood(good + 1)
+        setFeedbackGiven(true)
+      }} />
+      <Button text="neutral" onClick={() => {
+        setNeutral(neutral + 1)
+        setFeedbackGiven(true)
+      }} />
+      <Button text="bad" onClick={() => {
+        setBad(bad + 1)
+        setFeedbackGiven(true)
+      }} />
+
+      <h2>statistics</h2>
+      {feedbackGiven ? <Statistics good={good} neutral={neutral} bad={bad} /> : <p>No feedback given</p>}
     </div>
   )
 }
